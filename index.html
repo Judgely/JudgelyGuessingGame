@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Guessing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary:       #1e4d8c;
+            --primary-dark:  #163a6b;
+            --primary-light: #2e6bc4;
+            --accent:        #4a90d9;
+            --accent-soft:   #d0e8f7;
+            --danger:        #c0392b;
+            --success:       #2e7d32;
+            --success-soft:  #e8f5e9;
+            --beige:         #f5f0e8;
+            --beige-dark:    #ede5d5;
+            --beige-deep:    #d9cdb8;
+            --sand:          #c8b89a;
+            --text-dark:     #2c2416;
+            --text-mid:      #5a4f42;
+            --text-light:    #9a8e82;
+            --border:        #ddd4c4;
+            --white:         #fefcf8;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--beige);
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(30,77,140,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, rgba(200,184,154,0.5) 0%, transparent 50%);
+            padding: 32px 20px;
+            transition: background 0.4s ease;
+        }
+
+        body.win {
+            background: var(--success-soft);
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(46,125,50,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, rgba(200,184,154,0.3) 0%, transparent 50%);
+        }
+
+        body.lose {
+            background: #f8d7da;
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(192,57,43,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, rgba(200,184,154,0.3) 0%, transparent 50%);
+        }
+
+        .container {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 2px 4px rgba(30,77,140,0.04),
+                        0 8px 24px rgba(30,77,140,0.08),
+                        0 24px 64px rgba(30,77,140,0.06);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid var(--beige-deep);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 32px 28px 28px;
+            margin: -40px -40px 30px -40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 180px;
+            height: 180px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -60px;
+            left: -30px;
+            width: 220px;
+            height: 220px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 50%;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            position: relative;
+        }
+
+        .student-info {
+            background: var(--beige-dark);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: var(--text-mid);
+            border: 1px solid var(--border);
+        }
+
+        .student-info p {
+            margin: 5px 0;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            padding: 0 10px;
+        }
+
+        .info-item {
+            flex: 1;
+            max-width: 150px;
+            background: var(--beige-dark);
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .info-label {
+            color: var(--text-light);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .hint-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #856404;
+            font-style: italic;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid var(--beige-deep);
+            border-radius: 10px;
+            transition: all 0.3s;
+            background: var(--beige);
+            color: var(--text-dark);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(74,144,217,0.12);
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--sand);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #submitBtn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(30,77,140,0.3);
+        }
+
+        #submitBtn:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            box-shadow: 0 4px 14px rgba(30,77,140,0.35);
+        }
+
+        #restartBtn {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 2px 8px rgba(192,57,43,0.2);
+        }
+
+        #restartBtn:hover {
+            background: #a93226;
+            box-shadow: 0 4px 12px rgba(192,57,43,0.3);
+        }
+
+        #message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            font-weight: 500;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #message.success {
+            background: var(--success-soft);
+            color: var(--success);
+            border: 2px solid #a5d6a7;
+        }
+
+        #message.error {
+            background: #f8d7da;
+            color: var(--danger);
+            border: 2px solid #f5c6cb;
+        }
+
+        #message.info {
+            background: var(--accent-soft);
+            color: var(--primary);
+            border: 2px solid var(--accent);
+        }
+
+        .previous-guesses {
+            margin-top: 20px;
+        }
+
+        .previous-guesses h3 {
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .guess-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .guess-item {
+            background: var(--beige-dark);
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: var(--text-mid);
+            font-size: 0.9em;
+            border: 1px solid var(--border);
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: var(--text-light);
+            font-size: 0.9em;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 Word Guessing Game</h1>
+        </div>
+
+        <div class="student-info">
+            <p><strong>Name:</strong> JUDGELY P. FERMATO</p>
+            <p><strong>Course:</strong> BSIT</p>
+            <p><strong>Year & Section:</strong> 2D</p>
+        </div>
+
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">Attempts Left</div>
+                <div class="info-value" id="attemptsLeft">5</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Word Length</div>
+                <div class="info-value" id="wordLength">?</div>
+            </div>
+        </div>
+
+        <div class="hint-box" id="hintBox">
+            💡 Hint: The word starts with '?'
+        </div>
+
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="guessInput" 
+                placeholder="Enter your guess..." 
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="button-group">
+            <button id="submitBtn">Submit Guess</button>
+            <button id="restartBtn">Restart Game</button>
+        </div>
+
+        <div id="message"></div>
+
+        <div class="previous-guesses" id="previousGuessesContainer" style="display: none;">
+            <h3>Previous Guesses</h3>
+            <div class="guess-list" id="guessList"></div>
+        </div>
+
+        <div class="footer">
+            <p>Press Enter to submit your guess</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
